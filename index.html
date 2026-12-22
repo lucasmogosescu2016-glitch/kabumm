@@ -68,6 +68,7 @@ table{border-collapse:collapse;width:100%}td,th{padding:7px 8px 7px 0;text-align
 .multi .corner{left:auto;right:14px;transform:none;bottom:auto;top:max(10px,env(safe-area-inset-top,0px))}
 kbd{display:inline-block;font:700 13px/1 "Barlow Semi Condensed","Arial Narrow",sans-serif;background:#fff3dc;color:#1b1426;border-radius:4px;padding:4px 6px;box-shadow:0 2px 0 #9c8f7c;white-space:nowrap}
 .mv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 10px;align-items:center;margin-top:7px;font-weight:600;line-height:1.15}.mv i{font-style:normal;color:var(--sun)}.mv .ex{grid-column:1/3;font-weight:500}
+#sndL{display:grid;gap:7px;max-height:46vh;overflow:auto}#sndL div{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr) auto;gap:10px;align-items:center}#sndL select{font:inherit;font-size:16px;min-height:40px;background:#0f0b17;color:var(--cream);border:2px solid #6a5a80;border-radius:6px;padding:0 8px}#sndL button{min-height:38px;padding:2px 12px;font-size:15px;box-shadow:none}
 #pau{position:fixed;inset:0;z-index:7;background:rgba(12,8,22,.82);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:16px;overflow:auto}#pau h2{font-size:34px}#pau p{margin:0;text-align:center}
 #pauL{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;width:100%}#pauL>div{background:var(--ink);border-radius:8px;border-top:7px solid var(--c);padding:12px 16px;width:min(290px,100%)}#pauL h3{font-size:20px}
 .corner button{min-height:44px;padding:4px 12px;font-size:15px;box-shadow:none;opacity:.8}
@@ -104,6 +105,7 @@ kbd{display:inline-block;font:700 13px/1 "Barlow Semi Condensed","Arial Narrow",
     <button id="mCpu">Gegen den Computer</button>
     <button id="mHelp">Steuerung</button>
     <button id="mFull">Vollbild</button>
+    <button id="mSnd">Eigene Sounds</button>
     <button id="mApp" hidden>Als App installieren</button>
     <button id="mDl" style="grid-column:1/3">Spiel herunterladen</button>
   </div>
@@ -145,6 +147,14 @@ kbd{display:inline-block;font:700 13px/1 "Barlow Semi Condensed","Arial Narrow",
   <p>Bei PlayStation-Controllern ist A das Kreuz, B der Kreis, X das Quadrat und Y das Dreieck.</p>
   <p id="pStat" role="status" style="color:var(--sun);font-weight:700"></p>
   <div class="row"><button id="hBack">Zurück</button><button id="pSet">Controller-Knöpfe einrichten</button><button id="pStd" hidden>Belegung zurücksetzen</button></div>
+</div></section>
+
+<section class="scr" id="snd" hidden><div class="panel" style="width:min(880px,100%)">
+  <h2>Eigene Sounds</h2>
+  <p>Wähle den Ordner mit euren Clips. Das Spiel erkennt sie am Dateinamen und verteilt sie auf die Moves. Sie bleiben nur auf diesem PC und werden nirgends hochgeladen.</p>
+  <div class="row"><button class="go" id="sndO">Ordner wählen</button><button id="sndF">Einzelne Dateien</button><button id="sndX" hidden>Alle entfernen</button><button id="sndB">Zurück</button></div>
+  <input type="file" id="sndI" webkitdirectory multiple hidden><input type="file" id="sndJ" accept="audio/*" multiple hidden>
+  <p id="sndN" role="status" style="color:var(--sun);font-weight:700"></p><div id="sndL"></div>
 </div></section>
 
 <section class="scr" id="sel" hidden>
@@ -286,7 +296,7 @@ function josh(s,i,a,o){const v=a.vs,t=a.t,dx=(o.x-a.x)*a.d,dy=Math.abs(o.y-a.y);
     if(t==34){a.hit=0;if(!overM(s,a.x)||a.y>GY){setSt(a,'dive');return}}
     if(t>34&&t<90&&!a.on){a.dr=3;a.vy=Math.max(a.vy,s.br?14:16);if(!a.hit&&Math.abs(o.x-a.x)<66&&o.y-a.y>-20&&o.y-a.y<150&&hurt(s,i,11,10,-9,30,o.x,o.y-100,{v:8,g:.095,an:.8}))a.hit=1;if(s.br&&a.y>GY+16){setSt(a,'dive');return}}
     if(a.on&&t>6&&t<90){a.t=100;a.vx=0;ev(s,'thud2',a.x,a.y);ev(s,'thud',a.x,a.y)}if(t>=114)setSt(a,'idle')}
-  else{if(t==3){a.vx=a.d*13;a.vy=-11.5;a.on=0;ev(s,'netz',a.x+a.d*60,a.y-170)}if(t>4&&t<24){a.vx=a.d*(13-t*.12);if(!a.hit&&dx>-30&&dx<70&&dy<95&&hurt(s,i,7,9,-6,22,o.x,o.y-80,{v:6.5,g:.06,an:.7,dir:a.d}))a.hit=1}if(t>=24)setSt(a,'dive')}}
+  else{if(t==3){a.vx=a.d*13;a.vy=-11.5;a.on=0;ev(s,'netz',a.x+a.d*60,a.y-170,1)}if(t>4&&t<24){a.vx=a.d*(13-t*.12);if(!a.hit&&dx>-30&&dx<70&&dy<95&&hurt(s,i,7,9,-6,22,o.x,o.y-80,{v:6.5,g:.06,an:.7,dir:a.d}))a.hit=1}if(t>=24)setSt(a,'dive')}}
 function murmel(s,i,a,o){const v=a.vs,t=a.t,dx=(o.x-a.x)*a.d,dy=Math.abs(o.y-a.y);
   if(t==1&&v<3){ev(s,'gk',a.x,a.y-90,v+9);s.hs=6}
   if(v==0){if(t>=8&&t<=38){rush(s,a,t<32?4.4:9);if(!a.on)a.vy=Math.min(a.vy,1.5);if((t-8)%6==0){const e=t==38;ev(s,'sw',a.x,a.y-70);if(dx>-24&&dx<(e?112:92)&&dy<88)hurt(s,i,e?5.5:1.7,e?13:.6,e?-9:-1,e?28:15,o.x-a.d*10,o.y-60-(t%4)*12,e?{v:8.4,g:.092,an:.6,dir:a.d}:{v:1.6,g:0,an:.5,dir:a.d})}}if(t>50)setSt(a,'idle')}
@@ -560,7 +570,7 @@ const SFX={thump(){tone(170,55,.12,'sine',.5);noise(.05,.3,700)},bass(){tone(75,
  sw(){noise(.07,.12,1800)},jmp(){tone(220,420,.1,'triangle',.08)},lnd(){noise(.05,.15,200)},dash(){noise(.12,.18,1200)},horn(){for(const f of[660,830])tone(f,f*.97,.28,'square',.07);tone(660,660,.12,'square',.06,.3)},
  time(){tone(200,1400,.3,'sine',.18);tone(1400,1400,.03,'square',.1,.3)},stop(){for(let i=0;i<5;i++)tone(1500-i*160,1400-i*160,.03,'square',.13,i*.12)},pap(){for(let i=0;i<4;i++)noise(.06,.22,3500,i*.05)},yawn(){tone(190,330,.25,'sine',.22);tone(330,120,.5,'sine',.22,.25)},slp(){tone(500,200,.5,'sine',.15)},
  rust(){tone(90,60,.3,'sawtooth',.18);noise(.25,.3,1500)},ink(){tone(380,90,.18,'sine',.25);noise(.12,.2,500)},thud(){noise(.3,.8,120);tone(80,30,.3,'sine',.4)},sup(){tone(110,880,.42,'sawtooth',.16);tone(165,1320,.42,'square',.08)},go(){tone(520,520,.09,'square',.12);tone(780,780,.25,'square',.12,.1)},ko(){tone(300,35,.9,'sawtooth',.28);noise(.7,.7,200)}};
-function music(){if(!AC||mute||AC.state!='running'||scr!='fight'){mt0=0;return}const sp=.135;if(!mt0)mt0=AC.currentTime+.05;
+function music(){if(!AC||mute||AC.state!='running'||scr!='fight'||paused||AC.currentTime<duck){mt0=0;return}const sp=.135;if(!mt0)mt0=AC.currentTime+.05;
   while(mt0<AC.currentTime+.2){const at=mt0-AC.currentTime,i=ms++%64,bar=i>>4,root=[55,55,65.4,49][bar];
     if(i%8==0)tone(130,34,.2,'sine',.3,at);if(i%32==0)tone(root/2,root/2,sp*30,'sawtooth',.05,at);if([6,7,22,23,29,30,31].includes(i%32))tone(95,50,.12,'triangle',.2,at);if(i%8==4)noise(.09,.13,1800,at);if(i%2)noise(.025,.05,7000,at);
     if([0,3,6,8,11,14].includes(i%16))tone(root*(i%16==14?1.5:1),root,.13,'sawtooth',.055,at);
@@ -955,7 +965,32 @@ function rise(){if(!riseT)return;const T=tick-riseT.t+1;if(T>58||T<0){riseT=null
 /* ---- Effekte ---- */
 let curAr=0,cam={x:640,y:360,z:1},marks=[],fx=[],seen=0,shake=0,flash=0,supB=null,banner=null;
 const WORD={hit:['ZACK','PAFF','TOCK'],hit2:['WUMM','KRACH','PENG'],HIT:['KAWUMM!','RUMMS!'],brk:['DECKUNG WEG!']};
-function playEv(e){const[id,k,x,y,v]=e;SFX[k]?.();
+/* ================= Eigene Sounds: bleiben auf diesem PC ================= */
+/* Kennung, Beschriftung, Muster für den Dateinamen, höchstens so viele Sekunden, lang? */
+const SLOT=[['hand','Lucas: Riesenhände','bone-fracture',2],['axt','Lucas: Holzfäller','stand-ready',3],['auto','Lucas: Vier Autos, Start','top-gear',3.2,1],['crash','Lucas: Vier Autos, Aufprall','michael-bay',6,1],['ultra','Lucas: Plus Ultra','plus-ultra',5.6,1],
+ ['risen','Caleb: I\'ve Risen','^hero',4.5,1],['backe','Caleb: Backenbombe, Sprung','are-you-sure',2],['flug','Caleb: Backenbombe, Treffer','think-mark',3,1],['bombe','Caleb: Heiße Bombe, Start','best-scream',3],['boom','Caleb: Heiße Bombe, Explosion','tom-jerry-scream',4.5],['bass','Caleb: Bassdrop','empire-slave',2.8],['pack','Caleb: Light Weight, Griff','oooh',2.6],['light','Caleb: Light Weight, Baby!','lightweight',2.6],['paket','Caleb: Überraschungspaket','homero',4,1],
+ ['netz','Joshua: Netzschuss','thwip',1],['schwung','Joshua: Schwingen am Netz','spiderman-meme',2.6,1],['gummi','Joshua: Gummi-Schleuder, Ruf','gomu',2],['dehn','Joshua: Gummi-Schleuder, Dehnen','arm-stretch',1.2],['faust','Joshua: Gummi-Schleuder, Schlag','jet-pistol',2.2],['furz','Joshua: Furz-Attacke','fart',3.4],['mega','Joshua: Megasprung','jumping',2],['satz','Joshua: Letzter Satz','naruto|fighting-spirit',5,1],
+ ['karate','Murmel: Karate-Wirbel','kung-fu',3,1],['kaese','Murmel: Käserolle','cecil',2.4],['eis','Murmel: Gletscherspalte','ice',3],['pfiff','Murmel: Murmelpfiff','jump-scare',1.3],['wieder','Murmel: Wiederbelebung','scrat|revive',2.8],['lawine','Murmel: Lawine','flowey',5,1],
+ ['stopp','Minuta: Stillstand','infinite-void',4,1],['raus','Jemand fliegt raus','^tom-scream',2.7],['block','Deckung bricht','nani',2.4],['ko','K.O.','-ko-|street-fighter',4],['sieg','Siegermusik','hero-academia-song',12,1]];
+const SF={};let SM={},sLive=[],duck=0,sLast={};
+const sdb=()=>new Promise((ok,no)=>{const r=indexedDB.open('kabumm-sounds',1);r.onupgradeneeded=()=>{r.result.createObjectStore('f');r.result.createObjectStore('m')};r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
+const sdo=async(st,fn)=>{const d=await sdb();try{return await new Promise((ok,no)=>{const t=d.transaction(st,'readwrite'),q=fn(t.objectStore(st));t.oncomplete=()=>ok(q?.result);t.onerror=t.onabort=()=>no(t.error)})}finally{d.close()}};
+async function sDecode(n,buf){const O=window.OfflineAudioContext||window.webkitOfflineAudioContext,b=await new O(1,1,44100).decodeAudioData(buf),c=b.getChannelData(0),w=Math.floor(b.sampleRate/20),R=[];for(let i=0;i+w<c.length;i+=w){let s=0;for(let j=0;j<w;j+=4)s+=c[i+j]*c[i+j];R.push(Math.sqrt(s/(w/4)))}const m=Math.max(...R,1e-4),s=[...R].sort((a,b)=>b-a),lo=s[Math.floor(s.length*.2)]||m;let i=R.findIndex(r=>r>m*.12);SF[n]={b,at:Math.max(0,i*.05-.05),g:Math.min(4,.2/lo)}}
+function sStop(){for(const q of sLive)try{q.stop()}catch(e){}sLive=[];duck=0}
+function sPlay(id,dl=0,force){const L=SLOT.find(q=>q[0]==id),f=SF[SM[id]];if(!L||!f)return 0;if(mute&&!force)return 1;au();if(!AC)return 1;const t=AC.currentTime+dl;if(!force&&sLast[id]>t-1.2)return 1;sLast[id]=t;if(L[4])sStop();
+  const n=AC.createBufferSource(),g=AC.createGain(),d=Math.min(L[3],f.b.duration-f.at);n.buffer=f.b;g.gain.setValueAtTime(f.g,t);g.gain.setValueAtTime(f.g,t+Math.max(0,d-.35));g.gain.linearRampToValueAtTime(.0001,t+d);n.connect(g).connect(AC.destination);n.start(t,f.at,d);sLive.push(n);n.onended=()=>sLive=sLive.filter(q=>q!=n);while(sLive.length>5)try{sLive.shift().stop()}catch(e){}if(d>1.5)duck=Math.max(duck,t+d);return 1}
+/* true: eigener Clip läuft, das eingebaute Geräusch entfällt */
+function sEv(k,v){const c=k=='sup'&&S?.p[v]?.c;
+  if(k=='gk'){const id={1:'axt',2:'auto',4:'backe',5:'bombe',7:'gummi',9:'karate',10:'kaese',11:'eis'}[v];if(v==7)sPlay('dehn',.08);return id?sPlay(id):0}
+  if(k=='sup'){if(c==7)return S.p[v].vs==5?0:sPlay('pack');return c==6?sPlay('ultra'):c==8?sPlay('satz'):c==9?sPlay('lawine'):0}
+  if(k=='netz')return sPlay(v?'schwung':'netz')||(v?sPlay('netz'):0);if(/^schrei[234]$/.test(k))return SF[SM.paket]?1:0;
+  const id={clap:'hand',crash4:'crash',risen:'risen',splat:'flug',boom6:'boom',bass:'bass',lwb:'light',schrei1:'paket',gummi:'faust',furz:'furz',mega:'mega',pfiff:'pfiff',wieder:'wieder',stop:'stopp',out:'raus',brk:'block',ko:'ko',ko6:'ko'}[k];return id?sPlay(id):0}
+function sGuess(){for(const[id,,re]of SLOT)if(!(id in SM)||SM[id]&&!SF[SM[id]]){const R=new RegExp(re,'i'),n=Object.keys(SF).find(n=>R.test(n));if(n)SM[id]=n}}
+function sDraw(m){const N=Object.keys(SF).sort();$('sndN').textContent=m||(N.length?N.length+' Clips geladen, '+SLOT.filter(q=>SF[SM[q[0]]]).length+' von '+SLOT.length+' Stellen belegt.':'Noch keine Clips geladen. Das Spiel nimmt seine eingebauten Geräusche.');$('sndX').hidden=!N.length;const B=$('sndL');B.textContent='';if(!N.length)return;
+  for(const[id,l]of SLOT){const r=document.createElement('div'),s=document.createElement('label'),e=document.createElement('select'),b=document.createElement('button');s.textContent=l;s.htmlFor=e.id='snd-'+id;for(const n of['',...N]){const o=document.createElement('option');o.value=n;o.textContent=n?n.replace(/\.\w+$/,''):'eingebautes Geräusch';e.append(o)}e.value=SF[SM[id]]?SM[id]:'';e.onchange=()=>{SM[id]=e.value;sdo('m',o=>o.put(SM,'map')).catch(()=>{});if(e.value){sStop();sPlay(id,0,1)}};b.textContent='Hören';b.onclick=()=>{sStop();sPlay(id,0,1)};r.append(s,e,b);B.append(r)}}
+async function sAdd(L){const F=[...L].filter(f=>/\.(mp3|wav|ogg|m4a|aac|flac)$/i.test(f.name)&&f.size<2e7);if(!F.length){sDraw('In der Auswahl war keine Audiodatei.');return}let bad=0,i=0,keep=1;for(const f of F){sDraw('Lade '+(++i)+' von '+F.length+' …');try{const b=await f.arrayBuffer(),c=b.slice(0);await sDecode(f.name,b);await sdo('f',o=>o.put(c,f.name)).catch(()=>keep=0)}catch(e){bad++}}sGuess();await sdo('m',o=>o.put(SM,'map')).catch(()=>keep=0);navigator.storage?.persist?.().catch(()=>{});sDraw();if(bad)toast(bad+' Datei(en) konnte ich nicht lesen.');else if(!keep)toast('Geladen, aber dieser Browser speichert sie nicht dauerhaft.',7000)}
+(async()=>{try{const K=await sdo('f',o=>o.getAllKeys());if(!K?.length)return;SM=await sdo('m',o=>o.get('map'))||{};for(const k of K){const b=await sdo('f',o=>o.get(k));try{await sDecode(k,b)}catch(e){}}sGuess();if(scr=='snd')sDraw()}catch(e){}})();
+function playEv(e){const[id,k,x,y,v]=e;if(!sEv(k,v))SFX[k]?.();
   if(k=='risen'){riseT={t:tick};shake=Math.max(shake,18)}if(k=='car')shake=Math.max(shake,14);
   if(gkEv(k,x,y,v))return;
   if(k=='heal'){fx.push({pl:'+10',x,y:y-50,t:0,l:62,r:42});for(let i=0;i<16;i++)fx.push({pl:1,x:x+(Math.random()-.5)*96,y:y+60-Math.random()*90,t:-i*2,l:36+Math.random()*18,r:9+Math.random()*9});for(let i=0;i<3;i++)fx.push({ring:1,x,y,t:-i*6,l:26,c:'#5dff8a'});if(is3&&R3&&!S.br)R3.burst(x,y,40,['#5dff8a','#d8ffe0'],.07)}
@@ -1559,7 +1594,7 @@ function navTick(){
   const all=[...box.querySelectorAll('button')].filter(b=>!b.disabled&&b.offsetParent);
   if(pr&64){if(scr=='sel'){$('sGo').click();return}pr|=16}
   if(!pf||!all.includes(pf)){const go=scr=='sel'?$('hero'+picks[net.on?me():turn]):box.querySelector('button.go');usePad=true;setPf(all.includes(go)?go:all[0]);if(!(pr&32))return}
-  if(pr&32){const b=!$('pau').hidden?'pauW':{online:'oBack',help:'hBack',sel:'sBack'}[scr];if(b){setPf(null);$(b).click()}return}
+  if(pr&32){const b=!$('pau').hidden?'pauW':{online:'oBack',help:'hBack',snd:'sndB',sel:'sBack'}[scr];if(b){setPf(null);$(b).click()}return}
   if(pr&16){pf.click();return}
   const c=pf.getBoundingClientRect(),dx=pr&2?1:pr&1?-1:0,dy=dx?0:pr&8?1:-1;let best=null,bs=1e9;
   for(const e of all){if(e==pf)continue;const q=e.getBoundingClientRect(),X=q.x+q.width/2-c.x-c.width/2,Y=q.y+q.height/2-c.y-c.height/2,f=X*dx+Y*dy;if(f<8)continue;const sd=dx?Math.max(0,Math.abs(Y)-(c.height+q.height)/2+4):Math.max(0,Math.abs(X)-(c.width+q.width)/2+4),d=f+sd*3;if(d<bs){bs=d;best=e}}
@@ -1592,7 +1627,7 @@ let scr='menu',mode='cpu',picks=[6,7,8,3],NP=2,ty=[0,0,0,0],turn=0,arena=0,S=nul
 const net={on:false,host:false,room:null,rm:null,code:'',gs:[],rds:[],ix:1,gt:0,hist:[],last:'',m:0,seenM:0,stale:0,gone:0,sent:0,bk:0};
 const me=()=>net.host?0:net.ix;
 const toast=(s,ms=4200)=>{$('toast').textContent=s;$('toast').hidden=!s;clearTimeout(toast.t);if(s&&ms)toast.t=setTimeout(()=>$('toast').hidden=true,ms)};
-function show(n){scr=n;$('pau').hidden=true;paused=false;setPf(null);for(const i of['menu','online','help','sel'])$(i).hidden=i!=n;$('over').hidden=true;$('corner').hidden=n!='fight';$('touch').hidden=!(n=='fight'&&mode!='local'&&matchMedia('(pointer:coarse)').matches);if(n=='sel')drawSel();if(document.activeElement&&n=='fight')document.activeElement.blur()}
+function show(n){sStop();scr=n;if(n=='snd')sDraw();$('pau').hidden=true;paused=false;setPf(null);for(const i of['menu','online','help','sel','snd'])$(i).hidden=i!=n;$('over').hidden=true;$('corner').hidden=n!='fight';$('touch').hidden=!(n=='fight'&&mode!='local'&&matchMedia('(pointer:coarse)').matches);if(n=='sel')drawSel();if(document.activeElement&&n=='fight')document.activeElement.blur()}
 const run={i:0,or:[],best:0};try{run.best=+localStorage.getItem('sw-best')||0}catch(e){}
 const ONE=()=>mode=='tower'||mode=='surv';
 function stage(hp){if(mode=='tower'&&run.i>=8)return;const o=run.or[run.i%8];if(run.i%8==0&&run.i)run.or.sort(()=>Math.random()-.5);bot.lv=mode=='tower'?Math.min(2,run.i/3|0):Math.min(2,run.i>>1);picks[1]=o;const sv=mode=='surv',st=RULE?newB(picks[0],o,(arena+run.i)%4,sv?1:2,sv?1:2):newState(picks[0],o,(arena+run.i)%4);st.md=sv?1:0;if(RULE){if(sv&&hp!=null)st.p[0].pc=Math.max(0,hp-25)}else{if(hp)st.p[0].hp=Math.min(CH[picks[0]].hp,hp+18);if(sv)st.p[1].hp*=.75+Math.min(.45,run.i*.05)}begin(st)}
@@ -1618,7 +1653,7 @@ function moves(c,i){const k=keysOf(i),K=a=>a.map(q=>`<kbd>${q}</kbd>`).join(' + 
   if(!M)return'<div class="mv">'+R([k[3]],C.sn)+`<span class="ex">${C.s}</span>`+R([k[4]],C.xn,1)+`<span class="ex">${C.x}</span></div>`;
   return'<div class="mv">'+R([k[3]],M[0])+R([k[0],k[3]],M[1])+R([k[1],k[3]],M[2])+R([k[2],k[3]],M[3])+R([k[4]],M[4],1)+(M[5]?R([k[1],k[4]],M[5],1):'')+(c==9?'<span class="ex">Steht einmal pro Kampf wieder auf.</span>':'')+'</div>'}
 let paused=false;
-function pause(on){if(on&&(scr!='fight'||!S||S.ph=='end'))return;$('pau').hidden=!on;paused=on&&!net.on;if(!on){for(const k in keys)keys[k]=0;return}$('pauT').textContent=net.on?'Moves (das Spiel läuft weiter)':'Pause';
+function pause(on){if(on&&(scr!='fight'||!S||S.ph=='end'))return;$('pau').hidden=!on;paused=on&&!net.on;if(paused)sStop();if(!on){for(const k in keys)keys[k]=0;return}$('pauT').textContent=net.on?'Moves (das Spiel läuft weiter)':'Pause';
   const show=S.p.map((p,i)=>i).filter(i=>net.on?i==me():mode=='local'?!isCpu(i):!i);$('pauL').innerHTML=show.map(i=>`<div style="--c:${P4[i]}"><h3>${show.length>1?(i+1)+' ':''}${CH[S.p[i].c].n}</h3>${moves(S.p[i].c,i)}</div>`).join('')}
 $('bPau').onclick=()=>pause($('pau').hidden);$('pauW').onclick=()=>pause(false);$('pauX').onclick=()=>{pause(false);$('bLeave').click()};
 addEventListener('keydown',e=>{if(scr=='fight'&&(e.code=='KeyP'||e.code=='Tab')&&!e.repeat){e.preventDefault();pause($('pau').hidden)}});
@@ -1711,12 +1746,14 @@ function frame(now){requestAnimationFrame(frame);const dt=Math.min(100,now-(last
   while(acc>=1000/60&&n<6){acc-=1000/60;n++;tick++;netTick();navTick();if(scr=='fight'&&!paused){simTick();for(const o of off){o.x*=.8;o.y*=.8}}}if(n==6)acc=0;
   if(scr=='fight'&&!is3&&dt<250){qA+=(dt-qA)*.02;if(qA>23&&QL>.5&&now-qT>2500){QL=Math.max(.5,QL-.17);qT=now;qA=16;size()}}
   music();
-  if(scr=='fight'&&S){if(!(net.on&&!net.host))for(const e of S.ev)if(e[0]>seen){seen=e[0];playEv(e)}drawFight(S,tick);if(S.ph=='end'&&$('over').hidden){$('over').hidden=false;const w=S.win==0,nx=ONE()&&w&&!(mode=='tower'&&run.i>=7);$('eAgain').textContent=nx?'Nächster Gegner':'Nochmal, Heldenwahl';if(mode=='surv'&&w&&run.i+1>run.best){run.best=run.i+1;try{localStorage.setItem('sw-best',run.best)}catch(e){}}if(mode=='tower'&&w&&!nx)toast('Turm geschafft! Alle acht erledigt.',7000)}}
+  if(scr=='fight'&&S){if(!(net.on&&!net.host))for(const e of S.ev)if(e[0]>seen){seen=e[0];playEv(e)}drawFight(S,tick);if(S.ph=='end'&&$('over').hidden){sPlay('sieg');$('over').hidden=false;const w=S.win==0,nx=ONE()&&w&&!(mode=='tower'&&run.i>=7);$('eAgain').textContent=nx?'Nächster Gegner':'Nochmal, Heldenwahl';if(mode=='surv'&&w&&run.i+1>run.best){run.best=run.i+1;try{localStorage.setItem('sw-best',run.best)}catch(e){}}if(mode=='tower'&&w&&!nx)toast('Turm geschafft! Alle acht erledigt.',7000)}}
   else if(scr!='sel')poster(tick);
   if(scr=='sel'&&n&&tick%3<n)for(const i of[0,1]){const j=i+(NP>2&&(net.on?me():turn)>1?2:0);if(j<NP)portrait($('s'+i).querySelector('canvas'),picks[j],i?-1:1)}}
 addEventListener('resize',()=>drawSel());
 document.fonts?.ready.then(()=>drawSel());document.fonts?.load('20px "Bowlby One"').catch(()=>{});
 {let w=null;try{w=localStorage.getItem('sw-3d2')}catch(e){}let gl=false;try{gl=!!document.createElement('canvas').getContext('webgl2')}catch(e){}if(gl&&w=='1')setTimeout(()=>set3(true,true),300)}
+$('mSnd').onclick=()=>show('snd');$('sndB').onclick=()=>show('menu');$('sndO').onclick=()=>$('sndI').click();$('sndF').onclick=()=>$('sndJ').click();for(const i of['sndI','sndJ'])$(i).onchange=e=>{const L=[...e.target.files];e.target.value='';if(L.length)sAdd(L)};
+$('sndX').onclick=async()=>{sStop();for(const k in SF)delete SF[k];SM={};await sdo('f',o=>o.clear()).catch(()=>{});await sdo('m',o=>o.clear()).catch(()=>{});sDraw()};
 $('mFull').onclick=()=>{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.().catch(()=>toast('Vollbild geht hier nicht. Drück F11.'))};
 /* Als Programm auf dem PC */
 let desk=null;const APPT='So geht es: Öffne das Spiel in der Claude-App für Windows oder Mac (nicht im Browser). Dort installiert dieser Knopf das Spiel mit eigenem Symbol und Fenster.';
@@ -1725,14 +1762,14 @@ Promise.resolve().then(()=>window.claude?.use?.('desktop')).then(async d=>{desk=
 $('mApp').onclick=()=>{const q=desk?.install;if(!q){toast(APPT,11000);return}const op=$('mApp').textContent=='App öffnen'&&q.open;(op?q.open():q.request()).then(a=>{if(a=='installed'){$('mApp').textContent='App öffnen';toast('Wird installiert. Danach findest du KABUMM! bei deinen Programmen.',7000)}else if(a=='unavailable'||a=='failed')toast(APPT,11000)}).catch(()=>toast(APPT,11000))};
 /* Datei zum Herunterladen: läuft per Doppelklick ohne Claude */
 const offline=()=>'<!doctype html><html lang="de" data-offline><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>:root{color-scheme:dark}body{margin:0}[hidden]{display:none!important}</style></head><body>'+SRC+'<scr'+'ipt>'+SJS+'</scr'+'ipt></body></html>';
-$('mDl').hidden=true;{const v=document.createElement('div');v.id='ver';v.textContent='Version 1.0';$('menu').append(v);let ask=null;const inApp=matchMedia('(display-mode:standalone),(display-mode:fullscreen)').matches;
+$('mDl').hidden=true;{const v=document.createElement('div');v.id='ver';v.textContent='Version 1.1';$('menu').append(v);let ask=null;const inApp=matchMedia('(display-mode:standalone),(display-mode:fullscreen)').matches;
  addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask=e;if(!inApp)$('mApp').hidden=false});addEventListener('appinstalled',()=>{$('mApp').hidden=true;toast('Installiert. Du findest KABUMM! jetzt bei deinen Programmen.',7000)});setTimeout(()=>{$('mApp').onclick=()=>{ask?.prompt();ask=null;$('mApp').hidden=true}},0);
- try{const o=localStorage.getItem('sw-ver');if(o&&o!='1.0')setTimeout(()=>toast('Update geladen: Version 1.0',5000),900);localStorage.setItem('sw-ver','1.0')}catch(e){}
+ try{const o=localStorage.getItem('sw-ver');if(o&&o!='1.1')setTimeout(()=>toast('Update geladen: Version 1.1',5000),900);localStorage.setItem('sw-ver','1.1')}catch(e){}
  if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(()=>{})}
 $('mDl').onclick=async()=>{const d=await Promise.resolve().then(()=>window.claude?.use?.('downloads')).catch(()=>null);if(!d){toast('Hier kann ich keine Datei speichern. Öffne die Seite im Browser auf dem PC.',7000);return}
   try{await d.save({filename:'Kabumm.html',data:offline()});toast('Gespeichert. Doppelklick auf Kabumm.html startet das Spiel, auch ohne Claude.',9000)}catch(e){if(e.code!='declined')toast('Speichern hat nicht geklappt. Versuch es im Browser auf dem PC.',7000)}};
 size();requestAnimationFrame(frame);
-window.__sw={icon,offline,newN,lose,dec,get NP(){return NP},get ty(){return ty},newB,drawFight,get S(){return S},set S(v){S=v},net,step,newState,enc,ai,B,CH,begin,get scr(){return scr},set3,get is3(){return is3},get R3(){return R3},get mode(){return mode},run};
+window.__sw={SF,SLOT,get SM(){return SM},get sLive(){return sLive},sEv,icon,offline,newN,lose,dec,get NP(){return NP},get ty(){return ty},newB,drawFight,get S(){return S},set S(v){S=v},net,step,newState,enc,ai,B,CH,begin,get scr(){return scr},set3,get is3(){return is3},get R3(){return R3},get mode(){return mode},run};
 }
 </script>
 
