@@ -142,7 +142,7 @@ kbd{display:inline-block;font:700 13px/1 "Barlow Semi Condensed","Arial Narrow",
   <p><b>Zu zweit mit Controllern:</b> „Zusammen an einem PC“ öffnen, dann drückt jeder einen Knopf auf seinem Controller. Wer zuerst drückt, ist Spieler 1. Ändern könnt ihr das in der Heldenwahl und in der Pause.</p>
   <p><b>Tastenkombinationen:</b> Lucas, Caleb, Joshua, Murmel, Quakimoto, Sir Krawall und Pieps haben vier Specials: Richtung halten und Spezial drücken. Im Kampf zeigt die Taste P (oder Tab, am Controller Start) alle Moves mit euren Tasten und hält das Spiel an.</p>
   <p><b>Plattform-Kampf:</b> Je höher deine Prozent, desto weiter fliegst du. Wer den Gegner von der Bühne schlägt, nimmt ihm ein Leben. In der Luft nochmal springen, und mit Hoch plus Spezial rettest du dich zurück. Schlag und Tritt gehen auch nach oben und unten. Tritt gedrückt halten lädt ihn auf. Aktion ist Ausweichen, oder Werfen neben einem Gegenstand.</p>
-  <p><b>Specials:</b> Die gehen durch die Deckung. Es hilft nur ausweichen (Aktion) oder vorher wegspringen. Gegen den Super hilft nichts, der trifft immer. Im klassischen Duell kannst du normale Specials weiter blocken.</p>
+  <p><b>Specials:</b> Wer in Reichweite steht, wird festgenagelt und getroffen. Blocken, Ausweichen und Springen helfen nicht mehr, nur Abstand halten. Der Super trifft immer, egal wie weit weg du bist.</p>
   <p><b>Selber schuld:</b> Dreimal schnell runter und dann Schlag. Bringt nichts, tut nur dir selbst weh.</p>
   <p><b>Klassisches Duell:</b> Richtung zweimal tippen: Sprint. Treffer lassen sich verketten: Schlag, Schlag, Tritt, Spezial. Blocken plus Springen lässt dich durch Plattformen fallen. Wer nur blockt, dem bricht irgendwann die Deckung.</p>
   <p><b>Aktion</b> neben einem Gegenstand: werfen. Aktion, während du mit wenig Leben getroffen wirst: Kräftemessen, einmal pro Kampf. Dann Schlag, Tritt und Spezial hämmern. Nach einer Trefferkette ein Tritt am Rand: Du trittst den Gegner in die nächste Arena.</p>
@@ -245,6 +245,16 @@ function cstart(s){const c=s.p[s.ci].c,el=s.sf?s.f-s.sf:0;s.bn=0;s.ce=0;s.cr=1;s
   s.pt+=s.ce}
 /* Super: passiert immer, der Gegner kommt nicht mehr weg */
 function bann(s,i){const a=s.p[i],j=OP(s,i),o=s.p[j];s.sf=s.f;if(s.bn&&s.bn.j!=j&&s.p[s.bn.j].st=='freeze')setSt(s.p[s.bn.j],'idle');a.d=Math.sign(o.x-a.x)||a.d;setSt(o,'freeze',170);o.inv=0;o.vx=o.vy=0;s.bn={i,j,t:0,x:o.x,y:o.y}}
+/* Normales Special: Wer in Reichweite steht, ist fällig. n==999 heißt: festgenagelt, bis der Treffer kommt */
+const RS={0:[620],2:[560],3:[500],4:[260],5:[430],6:[520,340,700,200],7:[620,340,260,200],8:[620,330,190,190],9:[170,620,420,190],10:[300,430,190,210],11:[640,240,115,90],12:[420,470,0,80]};
+const fest9=o=>o.st=='freeze'&&o.n==999,los9=o=>{if(fest9(o))setSt(o,'idle')};
+function nagel(s,i,v){const a=s.p[i],j=OP(s,i),o=s.p[j],R=(RS[a.c]||[])[v]||0,dx=o.x-a.x;if(!R||s.ph!='fight'||Math.abs(dx)>R||Math.abs(o.y-a.y)>250||['dead','down','super','freeze'].includes(o.st)||o.inv>0&&!['dodge','dash','idle','block'].includes(o.st)||o.inv>30)return;
+  a.d=Math.sign(dx)||a.d;const y=o.st=='ledge'?GY:o.y;if(o.st=='ledge'){o.y=GY;o.x=o.x<640?MX0+24:MX1-24;o.on=1}setSt(o,'freeze',999);o.inv=0;o.hz=0;o.vx=o.vy=0;(s.bl=s.bl||[]).push({i,j,t:0,x:o.x})}
+function nagelT(s){s.bl=s.bl.filter(b=>{const a=s.p[b.i],o=s.p[b.j];if(!fest9(o))return 0;if(s.ph!='fight'||a.st=='dead'){setSt(o,'idle');return 0}
+    o.x=b.x;o.vx=0;if(!o.on){if(!overM(s,o.x)){o.vy=0}else if(!s.br){o.y=Math.min(GY,o.y+9);if(o.y>=GY){o.on=1;o.vy=0}}}
+    const Q=s.q.filter(q=>q.o==b.i&&q.l>q.t&&!q.h&&!['falle','pud','echo','boom'].includes(q.k)&&!((q.x-o.x)*q.vx>0&&Math.abs(q.x-o.x)>110));
+    if(++b.t<240&&(['spec','dive'].includes(a.st)&&a.t<(a.st=='dive'?20:150)||Q.length))return 1;
+    los9(o);TG=[b.i,b.j];SPX=1;const d=Math.sign(o.x-a.x)||a.d;hurt(s,b.i,8,9,-7,28,o.x,o.y-80,{v:7.2,g:.07,an:.7,dir:d});SPX=0;TG=null;return 0});if(!s.bl.length)delete s.bl}
 function bannT(s){const b=s.bn,o=s.p[b.j],a=s.p[b.i];if(o.st!='freeze'||a.st=='dead'){if(o.st=='freeze')setSt(o,'idle');s.bn=0;return}o.vx=o.vy=0;o.x=b.x;o.y=b.y;
   if(++b.t>(a.c==7?42:95)){TG=[b.i,b.j];SPX=1;o.inv=0;const c7=a.c==7;hurt(s,b.i,2,4,0,20,o.x,o.y-80,{sup:1,cx:c7?a.vs==5?4:3:0,cd:10,dir:a.d});SPX=0;TG=null;s.bn=0;if(s.ph!='cine')setSt(o,'idle')}}
 /* Ausholen, bis der Clip so weit ist */
@@ -253,7 +263,7 @@ const warte=(a,t0,n)=>{if(a.t!=t0||!(n>0)||(a.wt=(a.wt||0)+1)>n)return 0;a.t=t0-
 function halt(o,x,y){o.x=x;o.y=y;o.vx=o.vy=0;o.on=0;o.st='hurt';o.t=0;o.n=12;o.cn=Math.min(o.cn,5)}
 const PK={hands:[11,5,-10,30,{v:7.6,g:.085,an:1.2}],car:[8,10,-6,34,{v:9,g:.075,an:.5}],falle:[9,2,-12,34,{v:7.6,g:.08,an:1.45}],kaes:[9,9,-7,24,{v:7.4,g:.08,an:.75}],quak:[10,11,-8,32,{v:8,g:.085,an:.65}],bass:[6.5,9,-8,24,{}],spalt:[10,3,-13,30,{v:7.8,g:.085,an:1.3}]};
 /* Geschoss packt den Gegner für die Länge des Clips. 0: kein Clip, normaler Treffer */
-function pack(s,q,oi,id,mx){const z=LEN(id)*60-30,o=s.p[oi];if(z<25||o.inv>0||['dead','ledge','down','freeze'].includes(o.st)||!s.br&&o.st=='block'||s.ph!='fight')return 0;q.hl=Math.round(Math.min(z,mx));q.hj=oi;q.hx=o.x;q.hy=o.y;q.l=q.t+q.hl+(q.k=='car'?300:40);ev(s,'hit',o.x,o.y-80,1);return 1}
+function pack(s,q,oi,id,mx){const z=LEN(id)*60-30,o=s.p[oi];if(z>=25&&s.ph=='fight')los9(o);if(z<25||o.inv>0&&o.st!='dodge'||['dead','ledge','down','freeze'].includes(o.st)||!s.br&&o.st=='block'||s.ph!='fight')return 0;q.hl=Math.round(Math.min(z,mx));q.hj=oi;q.hx=o.x;q.hy=o.y;q.l=q.t+q.hl+(q.k=='car'?300:40);ev(s,'hit',o.x,o.y-80,1);return 1}
 function packT(s,q){const o=s.p[q.hj],P=PK[q.k];q.hl--;if(o.st=='dead'){q.l=0;q.hl=0;return}
   if(q.k=='kaes'){const lo=s.br?MX0+50:90,hi=s.br?MX1-50:1190;q.x+=q.vx;if(q.x<lo&&q.vx<0||q.x>hi&&q.vx>0)q.vx*=-1;q.y=GY-30-Math.abs(Math.sin(q.t/5))*10;halt(o,q.x,q.y-30)}
   else if(q.k=='car'){q.x+=q.vx*.8;if(q.x<-160&&q.vx<0||q.x>1440&&q.vx>0)q.vx*=-1;halt(o,q.x-Math.sign(q.vx)*4,q.y-96);if(q.hl<=0&&(q.x<MX0+140||q.x>MX1-140)&&q.t<400)q.hl=1}
@@ -263,7 +273,7 @@ function packT(s,q){const o=s.p[q.hj],P=PK[q.k];q.hl--;if(o.st=='dead'){q.l=0;q.
   o.inv=2;if(q.hl%14==7)ev(s,'hit',o.x,o.y-80,1);
   if(q.hl<=0){o.inv=0;TG=[q.o,q.hj];SPX=1;hurt(s,q.o,P[0],P[1],P[2],P[3],o.x,o.y-80,{...P[4],dir:q.k=='quak'?Math.sign(o.x-q.x)||1:Math.sign(q.vx)||1});SPX=0;TG=null;q.h=q.k=='falle'?q.t-20:1;q.l=q.k=='kaes'?q.t+34:q.k=='car'?q.t+60:q.t+(q.k=='hands'?22:8);if(q.k=='car'){const c=s.p[q.o];if(c.st!='dead'){if(s.br)c.pc=Math.max(0,c.pc-10);else c.hp=Math.min(CH[c.c].hp,c.hp+10);ev(s,'heal',c.x,c.y-80)}}if(q.k=='kaes'){q.vx*=-.4;q.vy=-8}}}
 function hurt(s,ai,dm,kb,vy,st,x,y,o2={}){if(s.br)return hurtB(s,ai,dm,kb,vy,st,x,y,o2);
-  const a=s.p[ai],o=s.p[OP(s,ai)];if(o.inv>0||o.st=='down'||s.ph!='fight')return 0;
+  const a=s.p[ai],o=s.p[OP(s,ai)];if(o.inv>0&&!(SPX&&o.st=='dodge')||o.st=='down'||s.ph!='fight')return 0;if(SPX)los9(o);
   dm*=CH[a.c].pw*(a.ru>0?.7:1)*(SPX?SDM:1);const dir=o2.dir||Math.sign(o.x-a.x)||a.d;
   if(o.st=='block'){o.g-=dm*2;o.hp=Math.max(1,o.hp-dm*.1);o.vx=dir*kb*.7;a.mt=Math.min(100,a.mt+dm*.4);s.hs=3;
     if(o.g<=0){o.g=60;setSt(o,'hurt',55);ev(s,'brk',o.x,o.y-90)}else ev(s,'blk',x,y);return 1}
@@ -279,8 +289,8 @@ function start(s,i,b){
   if(b==B.P||b==B.K){const chain=a.st=='punch'&&a.hit;a.cb=chain?a.cb+1:0;setSt(a,b==B.P?'punch':'kick');if(a.on)a.vx=a.d*(b==B.P?2.5:3.5);ev(s,'sw',a.x,a.y-80);return 1}
   if(b==B.S){
     if(a.c==5){const u=s.q.find(q=>q.k=='pud'&&q.o==i);if(u&&(a.cd<40||s.br)){ev(s,'ink',a.x,a.y-40);a.x=u.x;a.y=GY-4;a.vy=-15;a.on=0;u.l=0;setSt(a,'dive');a.d=Math.sign(o.x-a.x)||a.d;a.cd=CH[5].cd;ev(s,'ink',a.x,a.y-40);return 1}}
-    if(a.c>5){const m=a.pi,v=m&B.D?2:m&B.U?3:m&(B.L|B.R)?1:0;if(a.cs[v]>0)return 0;a.cs[v]=GCD[a.c][v];a.vs=v;if(m&(B.L|B.R))a.d=m&B.R?1:-1;else a.d=Math.sign(o.x-a.x)||a.d;setSt(a,'spec');return 1}
-    if(a.cd>0)return 0;a.cd=CH[a.c].cd;setSt(a,'spec');return 1}
+    if(a.c>5){const m=a.pi,v=m&B.D?2:m&B.U?3:m&(B.L|B.R)?1:0;if(a.cs[v]>0)return 0;a.cs[v]=GCD[a.c][v];a.vs=v;if(m&(B.L|B.R))a.d=m&B.R?1:-1;else a.d=Math.sign(o.x-a.x)||a.d;setSt(a,'spec');nagel(s,i,v);return 1}
+    if(a.cd>0)return 0;a.cd=CH[a.c].cd;setSt(a,'spec');nagel(s,i,0);return 1}
   if(b==B.E){const k=OBX.findIndex((x,j)=>!s.ob[j]&&Math.abs(x-a.x)<80);if(k<0||a.on!=1)return 0;s.ob[k]=1;setSt(a,'throw');a.x=OBX[k]-a.d*18;return 1}
   if(b==B.X&&a.mt>=100&&!['dead','down'].includes(o.st)){a.mt=0;if(a.c==7)a.vs=a.pi&B.D?5:4;setSt(a,'super');a.inv=30;ev(s,'sup',a.x,a.y-90,i);s.hs=26;bann(s,i);return 1}
   return 0}
@@ -457,7 +467,7 @@ const MV={punch0:{s:3,a:4,r:9,dm:4.5,v:3.4,g:.022,an:.35,rg:84},punch1:{s:4,a:6,
 function launch(s,ai,v,an,dir,x,y,dm,down){const o=s.p[OP(s,ai)];o.vx=dir*Math.cos(an)*v;o.vy=-Math.sin(an)*v;if(down){if(o.on){o.vy=-v*.75}else o.vy=v*.8;o.vx*=.4}
   if(o.on&&o.vy>-2)o.vy=-2;o.on=0;setSt(o,'hurt',Math.round(9+v*1.5));o.ch=0;s.hs=Math.min(15,Math.round(3+v*.42));ev(s,v>16?'HIT':v>8.5?'hit2':'hit',x,y,Math.round(dm))}
 function hurtB(s,ai,dm,kb,vy,st,x,y,o2){
-  const a=s.p[ai],o=s.p[OP(s,ai)];if(o.inv>0||o.st=='dead'||o.st=='ledge'||s.ph!='fight')return 0;const dir=o2.dir||Math.sign(o.x-a.x)||a.d;
+  const a=s.p[ai],o=s.p[OP(s,ai)];if(o.inv>0&&!(SPX&&o.st=='dodge')||o.st=='dead'||o.st=='ledge'||s.ph!='fight')return 0;if(SPX)los9(o);const dir=o2.dir||Math.sign(o.x-a.x)||a.d;
   if(o.st=='block'&&!SPX){o.g-=dm*2.2;o.vx=dir*Math.min(9,kb);a.mt=Math.min(100,a.mt+dm*.4);s.hs=4;if(o.g<=0){o.g=60;setSt(o,'hurt',80);o.vx=0;ev(s,'brk',o.x,o.y-90)}else ev(s,'blk',x,y);return 1}
   dm*=CH[a.c].pw*(SPX?SDM:1)*(a.ru>0?.7:1)*Math.max(.55,1-.06*o.cn);o.pc=Math.min(999,o.pc+dm);o.cn++;a.mt=Math.min(100,a.mt+dm*(a.c==7?.5:.9));o.mt=Math.min(100,o.mt+dm*(o.c==7?.3:.5));
   if(o2.sup){s.cx=o2.cx||0;s.cdm=(o2.cx?o2.cd:26)*CH[a.c].pw*SDM;s.ph='cine';s.pt=s.cx?CXL[s.cx]:CL;s.ci=ai;s.cv=OP(s,ai);cstart(s);s.q=[];s.dk=0;s.hs=0;if(!s.cx||s.cx>2)a.mt=0;return 1}
@@ -517,7 +527,7 @@ function brawl1(s,i,inp){
   if(act&&(a.x<-570||a.x>1850||a.y>1080||a.y<-520&&hu))lose(s,i)}
 function startB(s,i,b,inp){const a=s.p[i];
   if(b==B.P||b==B.K){const vd=inp&B.U?1:inp&B.D?2:0,chain=a.st=='punch'&&a.hit;a.cb=chain?a.cb+1:0;setSt(a,b==B.P?'punch':'kick');a.vd=vd;a.ch=0;if(a.on)a.vx=a.d*(b==B.P?3:4)*(vd?.3:1);ev(s,'sw',a.x,a.y-80,vd);return 1}
-  if(b==B.S&&inp&B.U){if(a.rc)return 0;if((a.c==8||a.c>9)&&a.cs[3]<=0){a.rc=1;a.cs[3]=GCD[a.c][3];a.vs=3;setSt(a,'spec');return 1}const y1=a.y>GY-170?GY:a.y;a.rc=1;a.on=0;a.vy=-18.6;a.vx=a.d*4.5;setSt(a,'dive');a.inv=5;ev(s,'rise',a.x,a.y-40,i);if((a.c==6||a.c==7||a.c==9)&&a.cs[3]<=0){a.cs[3]=GCD[a.c][3];if(a.c==9){add(s,'pfiff',i,a.x,a.y-80,0,0,18);ev(s,'pfiff',a.x,a.y-80)}else if(a.c==6)gball(s,i);else{for(const q of[-1,1])add(s,'bass',i,a.x,y1,q*12,0,30);ev(s,'bass',a.x,y1-10)}}return 1}
+  if(b==B.S&&inp&B.U){if(a.rc)return 0;if((a.c==8||a.c>9)&&a.cs[3]<=0){a.rc=1;a.cs[3]=GCD[a.c][3];a.vs=3;setSt(a,'spec');nagel(s,i,3);return 1}const y1=a.y>GY-170?GY:a.y;a.rc=1;a.on=0;a.vy=-18.6;a.vx=a.d*4.5;setSt(a,'dive');a.inv=5;ev(s,'rise',a.x,a.y-40,i);if((a.c==6||a.c==7||a.c==9)&&a.cs[3]<=0){a.cs[3]=GCD[a.c][3];nagel(s,i,3);if(a.c==9){add(s,'pfiff',i,a.x,a.y-80,0,0,18);ev(s,'pfiff',a.x,a.y-80)}else if(a.c==6)gball(s,i);else{for(const q of[-1,1])add(s,'bass',i,a.x,y1,q*12,0,30);ev(s,'bass',a.x,y1-10)}}return 1}
   if(b==B.X&&a.mt<100)return 0;return start(s,i,b)}
 function stepB(s,I){
   for(let i=0;i<s.p.length;i++){brawler(s,i,I[i]||0);if(s.ph=='cine')return}shots(s);if(s.ph=='cine')return;
@@ -562,7 +572,7 @@ function shots(s){
       case'echo':if(q.t==44){add(s,'wave',q.o,q.x+q.vx*46,q.y-88,q.vx*9.5,0,95);ev(s,'horn',q.x,q.y-88,1)}break;
       case'boom':if(q.t<8&&!q.h&&dx<125&&dy<110&&hurt(s,q.o,8,8,-6,24,o.x,my,{dir}))q.h=1;break;
       case'plane':q.vy+=Math.max(-.22,Math.min(.22,(my-q.y)*.01));q.vy*=.97;q.x+=q.vx;q.y+=q.vy;if(dx<32&&dy<58&&hurt(s,q.o,3.6,3,0,16,o.x,q.y,{dir}))q.l=0;break;
-      case'bub':q.x+=q.vx;q.y+=Math.sin(q.t/11)*1.3;if(dx<48&&dy<80){const bl=o.st=='block',fz=o.st=='freeze';if(hurt(s,q.o,2,1,0,10,o.x,q.y,{dir})){if(!bl&&!fz){setSt(o,'sleep',85);ev(s,'slp',o.x,o.y-130)}q.l=0}}break;
+      case'bub':q.x+=q.vx;q.y+=Math.sin(q.t/11)*1.3;if(dx<48&&dy<80){const bl=o.st=='block',fz=o.st=='freeze'&&!fest9(o);if(hurt(s,q.o,2,1,0,10,o.x,q.y,{dir})){if(!bl&&!fz){setSt(o,'sleep',85);ev(s,'slp',o.x,o.y-130)}q.l=0}}break;
       case'ink':q.x+=q.vx;q.vy+=.6;q.y+=q.vy;if(!q.h&&dx<34&&dy<66&&hurt(s,q.o,3,2,0,14,o.x,q.y,{dir}))q.h=1;if(q.y>=GY&&!overM(s,q.x)){if(q.y>GY+300)q.l=0}else if(q.y>=GY){for(const u of s.q)if(u.k=='pud'&&u.o==q.o)u.l=0;add(s,'pud',q.o,Math.max(s.br?MX0+80:90,Math.min(s.br?MX1-80:1190,q.x)),GY,0,0,400);ev(s,'ink',q.x,GY-6);q.l=0}break;
       case'pud':if(o.on==1&&dx<92){o.ink=8;if(q.t%38==0&&s.ph=='fight'&&o.hp>2&&o.st!='block')s.br?o.pc+=1:o.hp-=1}break;
       case'ring':{const d=Math.hypot(o.x-q.x,my-q.y);if(!q.h&&Math.abs(d-q.t*15)<46&&hurt(s,q.o,8,13,-9,36,o.x,my,{sup:1}))q.h=1;break}
@@ -586,7 +596,7 @@ function shots(s){
       case'scr':if(q.t>q.vx+9&&q.t<q.vx+26&&!q.h&&dx<56&&o.y>GY-190){if(hurt(s,q.o,8,5,-13,34,o.x,o.y-60,{sup:1,dir:Math.sign(o.x-s.p[q.o].x)}))for(const u of s.q)if(u.k=='scr')u.h=1}if(q.t==q.vx+9)ev(s,'thud',q.x,GY);break;
       case'ruf':if(!q.h&&q.t<34&&Math.hypot(o.x-q.x,my-q.y)<q.t*22&&hurt(s,q.o,8,8,0,24,o.x,my,{sup:1}))q.h=1;break;
       case'zhaus':if(q.t==18)ev(s,'haus6',q.x,q.y);if(!q.h&&q.t>17&&q.t<30&&dx<96&&o.y>q.y-210&&o.y<q.y+40&&hurt(s,q.o,10.5,4,-14,32,o.x,o.y-50,{dir:Math.sign(o.x-s.p[q.o].x)||1,v:8.2,g:.085,an:1.32}))q.h=1;break;
-      case'herz':q.x+=q.vx;if(dx<52&&dy<88){const bl=!s.br&&o.st=='block',fz=o.st=='freeze';if(hurt(s,q.o,3,1,0,10,o.x,q.y,{dir})){if(!bl&&!fz&&o.st=='hurt'){setSt(o,'sleep',180);o.vx=o.vy=0;o.hz=181;ev(s,'herz',o.x,o.y-150)}q.l=0}}break;
+      case'herz':q.x+=q.vx;if(dx<52&&dy<88){const bl=!s.br&&o.st=='block',fz=o.st=='freeze'&&!fest9(o);if(hurt(s,q.o,3,1,0,10,o.x,q.y,{dir})){if(!bl&&!fz&&o.st=='hurt'){setSt(o,'sleep',180);o.vx=o.vy=0;o.hz=181;ev(s,'herz',o.x,o.y-150)}q.l=0}}break;
       case'falle':{const gr=q.y>=GY-1&&overM(s,q.x);if(!gr){q.vy+=.6;q.x+=q.vx;q.y+=q.vy;if(q.y>=GY&&overM(s,q.x)&&q.y<GY+40)q.y=GY;if(q.y>980)q.l=0}else if(!q.h&&q.t>16&&dx<46&&Math.abs(o.y-q.y)<30&&o.on){if(pack(s,q,oi,'falle',80)){ev(s,'schnapp',q.x,q.y-20);break}if(hurt(s,q.o,9,2,-12,34,o.x,o.y-20,{dir,v:7.6,g:.08,an:1.45})){q.h=q.t;q.l=q.t+36;o.ink=90;ev(s,'schnapp',q.x,q.y-20)}}break}
       case'kugel':q.x+=q.vx;if(dx<38&&dy<70&&hurt(s,q.o,5.2,6,-4,20,o.x,q.y,{dir,v:5.6,g:.05,an:.45}))q.l=0;break;
       case'punkt':{const a=s.p[q.o];if(a.st!='super'&&q.t<36||a.st=='dead'){q.l=0;break}if(q.t<33){q.x+=(o.x-q.x)*.2;q.y+=(o.y-152*FZ*CH[o.c].h-q.y)*.2}if(q.t==36){ev(s,'peng',q.x,q.y,1);if((o.x-a.x)*a.d>-10&&Math.abs(o.x-a.x)<680&&Math.hypot(o.x-q.x,o.y-152*FZ*CH[o.c].h-q.y)<74&&hurt(s,q.o,8,10,-8,34,o.x,my,{sup:1,dir:a.d}))q.h=1}break}
@@ -621,6 +631,7 @@ function step(s,i0,i1,i2=0,i3=0){
     return}
   if(s.ph=='intro'&&s.pt>121&&s.pt<285&&(i0|i1|i2|i3)&(B.P|B.K))s.pt=s.pt>225?225:121;
   if(s.ph!='fight'){i0=i1=i2=i3=0}
+  if(s.bl)nagelT(s);
   if(s.bn&&s.ph=='fight'){bannT(s);if(s.ph=='cine')return}
   if(s.br)return stepB(s,[i0,i1,i2,i3]);
   fighter(s,0,i0);if(s.ph=='fight'||s.ph=='intro'||s.ph=='ko'||s.ph=='end')fighter(s,1,i1);if(s.ph!='trans'&&s.ph!='clash')shots(s);
@@ -1241,7 +1252,7 @@ function drawFight(s,t){
     lit(g,0,0,a.d,C.h,a.c,RP[i],t,a,s.ar);axe6(a,RP[i],0,0);g.restore();swoosh(a,x,y);
     if(a.ru>0){g.fillStyle='#c2632a';for(let k=0;k<4;k++){const z=(t*1.3+k*19)%60;circ(g,x-24+k*16,y-20-z,4*(1-z/60)+1,k%2?'#c2632a':'#8c4420')}}
     if(a.st=='flat')stun(x-a.d*192,y-34,t);if(a.st=='sleep'&&a.hz>0){g.save();g.translate(x,y-176*FZ-8);herz6(.62,'#ff4f7a',7+Math.sin(t/8)*4);g.restore();for(let k=0;k<4;k++){const z=(t*2+k*15)%60;circ(g,x+(k-1.5)*17,y-118+z,4.5,'#7fc8ff',INK,1.6)}}else if(a.st=='sleep')for(let k=0;k<3;k++){const z=(t+k*22)%66;txt('Z',x+24+z*.5,y-140-z*.8,16+z*.25,'#dfe4ff','center',5)}
-    if(a.st=='freeze'&&s.bn){g.save();g.globalAlpha=.5+.25*Math.sin(t/3);circ(g,x,y-74,92+Math.sin(t/4)*5,0,INK,12);circ(g,x,y-74,92+Math.sin(t/4)*5,0,'#ff4a5c',6);g.restore();txt('!',x,y-190,46,'#ffd34d','center',10)}else if(a.st=='freeze'){g.save();g.globalAlpha=.55;circ(g,x,y-74,84,'#ffe9a8');g.globalAlpha=1;circ(g,x,y-74,84,0,'#ffd05c',7);g.translate(x,y-74);poly(g,[[0,0],[0,-60]],0,INK,6);poly(g,[[0,0],[34,16]],0,INK,8);g.restore()}
+    if(a.st=='freeze'&&(s.bn||a.n==999)){g.save();g.globalAlpha=.5+.25*Math.sin(t/3);circ(g,x,y-74,92+Math.sin(t/4)*5,0,INK,12);circ(g,x,y-74,92+Math.sin(t/4)*5,0,'#ff4a5c',6);g.restore();txt('!',x,y-190,46,'#ffd34d','center',10)}else if(a.st=='freeze'){g.save();g.globalAlpha=.55;circ(g,x,y-74,84,'#ffe9a8');g.globalAlpha=1;circ(g,x,y-74,84,0,'#ffd05c',7);g.translate(x,y-74);poly(g,[[0,0],[0,-60]],0,INK,6);poly(g,[[0,0],[34,16]],0,INK,8);g.restore()}
     if(net.on&&i==me()&&s.ph!='end')poly(g,[[x-11,y-168*C.h-16],[x+11,y-168*C.h-16],[x,y-168*C.h]],'#fff',INK,4)}
   for(const q of s.q)if(q.k!='pud')drawShot(q,t);
   drawFx();
@@ -2011,7 +2022,7 @@ const FP='c,x,y,vx,vy,d,hp,mt,st,t,n,on,hit,cb,g,cd,ru,ink,inv,cn,pi,bf,bt,lt,tt
 const pk=(F,o)=>{const L=F.map(k=>k=='h'&&o.cs!==undefined&&Array.isArray(o.h)||k=='h'&&Array.isArray(o.h)&&o.c!=1?0:o[k]===undefined?null:o[k]);while(L.length&&L[L.length-1]===null)L.pop();return L};
 const uk=(F,L)=>{const o={};F.forEach((k,i)=>{if(L[i]!=null)o[k]=L[i]});return o};
 const dec=t=>{const s=JSON.parse(t);s.p=s.p.map(L=>{const o=uk(FP,L);if(!Array.isArray(o.h))o.h=[];return o});s.q=s.q.map(L=>uk(FQ,L));return s};
-const enc=s=>JSON.stringify({...s,p:s.p.map(p=>pk(FP,p)),q:s.q.map(q=>pk(FQ,q))},(k,v)=>typeof v=='number'&&!Number.isInteger(v)?Math.round(v*100)/100:v);
+const enc=s=>JSON.stringify({...s,bl:undefined,sf:undefined,p:s.p.map(p=>pk(FP,p)),q:s.q.map(q=>pk(FQ,q))},(k,v)=>typeof v=='number'&&!Number.isInteger(v)?Math.round(v*100)/100:v);
 function simTick(){
   if(!S)return;
   if(!net.on){if(S.p.length>2){step(S,...S.p.map((_,i)=>inp4(i)));return}step(S,mode=='local'?inp4(0):solo(),mode=='local'?inp4(1):mode=='train'?0:ai(S,1));return}
@@ -2051,9 +2062,9 @@ Promise.resolve().then(()=>window.claude?.use?.('desktop')).then(async d=>{desk=
 $('mApp').onclick=()=>{const q=desk?.install;if(!q){toast(APPT,11000);return}const op=$('mApp').textContent=='App öffnen'&&q.open;(op?q.open():q.request()).then(a=>{if(a=='installed'){$('mApp').textContent='App öffnen';toast('Wird installiert. Danach findest du KABUMM! bei deinen Programmen.',7000)}else if(a=='unavailable'||a=='failed')toast(APPT,11000)}).catch(()=>toast(APPT,11000))};
 /* Datei zum Herunterladen: läuft per Doppelklick ohne Claude */
 const offline=()=>'<!doctype html><html lang="de" data-offline><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>:root{color-scheme:dark}body{margin:0}[hidden]{display:none!important}</style></head><body>'+SRC+'<scr'+'ipt>'+SJS+'</scr'+'ipt></body></html>';
-$('mDl').hidden=true;{const v=document.createElement('div');v.id='ver';v.textContent='Version 1.9';$('menu').append(v);let ask=null;const inApp=matchMedia('(display-mode:standalone),(display-mode:fullscreen)').matches;
+$('mDl').hidden=true;{const v=document.createElement('div');v.id='ver';v.textContent='Version 2.0';$('menu').append(v);let ask=null;const inApp=matchMedia('(display-mode:standalone),(display-mode:fullscreen)').matches;
  addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask=e;if(!inApp)$('mApp').hidden=false});addEventListener('appinstalled',()=>{$('mApp').hidden=true;toast('Installiert. Du findest KABUMM! jetzt bei deinen Programmen.',7000)});setTimeout(()=>{$('mApp').onclick=()=>{ask?.prompt();ask=null;$('mApp').hidden=true}},0);
- try{const o=localStorage.getItem('sw-ver');if(o&&o!='1.9')setTimeout(()=>toast('Update geladen: Version 1.9',5000),900);localStorage.setItem('sw-ver','1.9')}catch(e){}
+ try{const o=localStorage.getItem('sw-ver');if(o&&o!='2.0')setTimeout(()=>toast('Update geladen: Version 2.0',5000),900);localStorage.setItem('sw-ver','2.0')}catch(e){}
  if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(()=>{})}
 $('mDl').onclick=async()=>{const d=await Promise.resolve().then(()=>window.claude?.use?.('downloads')).catch(()=>null);if(!d){toast('Hier kann ich keine Datei speichern. Öffne die Seite im Browser auf dem PC.',7000);return}
   try{await d.save({filename:'Kabumm.html',data:offline()});toast('Gespeichert. Doppelklick auf Kabumm.html startet das Spiel, auch ohne Claude.',9000)}catch(e){if(e.code!='declined')toast('Speichern hat nicht geklappt. Versuch es im Browser auf dem PC.',7000)}};
